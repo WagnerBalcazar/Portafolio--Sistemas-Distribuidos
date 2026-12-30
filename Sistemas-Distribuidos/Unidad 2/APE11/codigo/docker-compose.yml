@@ -1,0 +1,37 @@
+services:
+  nodo-1:
+    build: ./servicio-nodo-laboratorio
+    environment:
+      NODE_ID: 1
+      PORT: 8087
+      NODE_PEERS: http://nodo-1:8087,http://nodo-2:8087,http://nodo-3:8087,http://nodo-4:8087
+  nodo-2:
+    build: ./servicio-nodo-laboratorio
+    environment:
+      NODE_ID: 2
+      PORT: 8087
+      NODE_PEERS: http://nodo-1:8087,http://nodo-2:8087,http://nodo-3:8087,http://nodo-4:8087
+  nodo-3:
+    build: ./servicio-nodo-laboratorio
+    environment:
+      NODE_ID: 3
+      PORT: 8087
+      NODE_PEERS: http://nodo-1:8087,http://nodo-2:8087,http://nodo-3:8087,http://nodo-4:8087
+  nodo-4:
+    build: ./servicio-nodo-laboratorio
+    environment:
+      NODE_ID: 4
+      PORT: 8087
+      NODE_PEERS: http://nodo-1:8087,http://nodo-2:8087,http://nodo-3:8087,http://nodo-4:8087
+  servicio-coordinador:
+    build: ./servicio-coordinador
+    ports:
+      - "18086:8086"
+    environment:
+      PORT: 8086
+      LAB_NODOS: http://nodo-1:8087,http://nodo-2:8087,http://nodo-3:8087,http://nodo-4:8087
+    depends_on:
+      - nodo-1
+      - nodo-2
+      - nodo-3
+      - nodo-4
