@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Laboratorio BFT · SyncChat</title>
+  <style>
+    :root{font-family:Inter,system-ui,sans-serif;color:#172033;background:#f3f6fb;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1100px;margin:auto;padding:32px 20px 60px}.hero{background:linear-gradient(120deg,#14243e,#2555a5);color:white;padding:28px 32px;border-radius:20px;box-shadow:0 14px 36px #18345a22}.hero h1{margin:4px 0 8px;font-size:clamp(25px,4vw,38px)}.hero p{margin:0;color:#d8e6ff}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#83dbd1}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:18px}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:20px;box-shadow:0 6px 18px #1528440a}.card h2{font-size:18px;margin:0 0 14px}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 0}.stat{background:#ffffff16;border:1px solid #ffffff26;border-radius:12px;padding:10px 14px}.stat b{display:block;font-size:19px}.stat small{color:#d8e6ff}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;background:#2053a2;color:#fff}.btn:hover{filter:brightness(1.1)}.btn.secondary{background:#e9eff8;color:#20344f}.btn.warn{background:#b34b31}.btn:disabled{opacity:.5;cursor:wait}.tag{display:inline-block;padding:4px 9px;border-radius:999px;background:#def7ec;color:#167346;font-size:12px;font-weight:800}.tag.off{background:#fee9e7;color:#a6332b}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid #edf0f5}th{color:#61708a;font-size:12px;text-transform:uppercase;letter-spacing:.05em}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#111d2f;color:#d9ecff;border-radius:12px;padding:14px;max-height:290px;overflow:auto;font:12px/1.55 ui-monospace,monospace}.callout{background:#fff8e7;color:#654c14;padding:12px;border-radius:10px;font-size:13px;line-height:1.5}.ok{color:#167346}.bad{color:#a6332b}.decisions{display:flex;gap:10px;flex-wrap:wrap}.decision{border:1px solid #e1e7ef;border-radius:10px;padding:12px;min-width:120px}.decision b{display:block;font-size:17px}.wide{grid-column:1/-1}.footer{font-size:12px;color:#728096;margin-top:18px}@media(max-width:760px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.hero{padding:22px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div class="eyebrow">SyncChat · APE 11 · Sistemas Distribuidos</div>
+    <h1>Tolerancia a fallas bizantinas</h1>
+    <p>Elección Bully entre cuatro contenedores y rondas didácticas de votación.</p>
+    <div class="stats"><div class="stat"><b id="coordinator">—</b><small>Coordinador actual</small></div><div class="stat"><b id="rounds">—</b><small>Elecciones</small></div><div class="stat"><b>4</b><small>Nodos Docker</small></div></div>
+  </header>
+  <section class="grid">
+    <article class="card">
+      <h2>1 · Elección de coordinador (Bully)</h2>
+      <p>El nodo iniciador consulta a los nodos de ID superior; el de mayor ID activo anuncia el coordinador.</p>
+      <div class="buttons"><button class="btn" onclick="post('/api/coordinador/eleccion').then(showElection)">Iniciar elección</button><button class="btn warn" onclick="post('/api/coordinador/nodos/4/caida').then(showElection)">Simular caída de Nodo-4</button><button class="btn secondary" onclick="post('/api/coordinador/nodos/4/recuperacion').then(showElection)">Recuperar Nodo-4</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Nodo</th><th>ID</th><th>Contenedor</th><th>Estado</th><th>Rol</th></tr></thead><tbody id="nodes"></tbody></table></div>
+    </article>
+    <article class="card">
+      <h2>Mensajes de elección</h2><pre id="electionLog">Consultando nodos…</pre>
+      <div class="callout">Cada nodo es un contenedor independiente. Nodo-4 gana inicialmente porque Bully prioriza el mayor ID activo.</div>
+    </article>
+    <article class="card wide">
+      <h2>2–4 · Consenso y escenarios bizantinos</h2>
+      <p>Decisión: <b>Aprobar transacción</b>. La regla demostrativa decide con al menos 3 votos iguales. Ejecuta cada escenario y registra los resultados.</p>
+      <div class="buttons"><button class="btn" onclick="runScenario(0)">Ejecutar con 0 bizantinos</button><button class="btn" onclick="runScenario(1)">Ejecutar con 1 bizantino</button><button class="btn warn" onclick="runScenario(2)">Ejecutar con 2 bizantinos</button></div>
+      <div id="consensusSummary" class="callout">Aún no se ha ejecutado una ronda de consenso.</div>
+      <h3>Decisiones de nodos honestos</h3><div id="decisions" class="decisions"></div>
+      <h3>Registro de votos enviados entre contenedores</h3><div class="table-wrap"><table><thead><tr><th>Emisor</th><th>Receptor</th><th>Voto</th><th>Tipo de nodo</th></tr></thead><tbody id="votes"></tbody></table></div>
+    </article>
+  </section>
+  <p class="footer">Modelo académico simplificado de una ronda; no es una implementación productiva de PBFT. Con N=4, N ≥ 3f+1 permite tolerar como máximo f=1.</p>
+</main>
+<script>
+const byId=(id)=>document.getElementById(id);
+async function api(url,options={}){const response=await fetch(url,{headers:{'Content-Type':'application/json'},...options});if(!response.ok)throw new Error(await response.text()||`HTTP ${response.status}`);return response.json()}
+const post=(url)=>api(url,{method:'POST'});
+function showElection(state){byId('coordinator').textContent=state.coordinador||'Sin coordinador';byId('rounds').textContent=state.rondas;byId('nodes').innerHTML=state.nodos.map(n=>`<tr><td>${n.nombre}</td><td>${n.id}</td><td>syncchat-nodo-${n.id}</td><td><span class="tag ${n.activo?'':'off'}">${n.activo?'Activo':'Inactivo'}</span></td><td>${n.coordinador?'<b>Coordinador</b>':'Participante'}</td></tr>`).join('');byId('electionLog').textContent=(state.eventos||[]).join('\n')||'Sin eventos';}
+async function load(){try{showElection(await api('/api/coordinador/estado'))}catch(e){byId('electionLog').textContent=`Error consultando nodos: ${e.message}`}}
+async function runScenario(f){byId('consensusSummary').textContent='Ejecutando los votos de los nodos…';try{const result=await post(`/api/laboratorio/consenso?bizantinos=${f}`);byId('consensusSummary').innerHTML=`<b>N=${result.nodos}, f=${result.bizantinos}.</b> Tolerancia máxima teórica: ${result.maximoTolerable}. <span class="${result.cumpleCondicionByzantina?'ok':'bad'}">${result.conclusion}</span>${result.inconsistencias.length?`<br><b class="bad">Inconsistencia:</b> ${result.inconsistencias.join(' ')}`:''}`;byId('decisions').innerHTML=result.decisiones.map(d=>`<div class="decision"><small>Nodo-${d.nodoId} honesto</small><b>${d.decision}</b><small>SI ${d.votosSi} · NO ${d.votosNo}</small></div>`).join('');byId('votes').innerHTML=result.votos.map(v=>`<tr><td>Nodo-${v.nodoId}</td><td>Nodo-${v.receptorId}</td><td>${v.decision}</td><td>${v.bizantino?'Bizantino':'Honesto'}</td></tr>`).join('');showElection(await api('/api/coordinador/estado'))}catch(e){byId('consensusSummary').textContent=`Error: ${e.message}`}}
+load();setInterval(load,5000);
+</script>
+</body>
+</html>

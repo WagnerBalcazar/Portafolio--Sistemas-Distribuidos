@@ -1,0 +1,10 @@
+server:
+  port: ${PORT:8087}
+spring:
+  application:
+    name: servicio-nodo-laboratorio
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
