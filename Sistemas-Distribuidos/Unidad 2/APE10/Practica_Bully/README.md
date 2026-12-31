@@ -1,5 +1,18 @@
 # Práctica 10: Algoritmo Bully
 
+## ¿En qué consiste?
+
+Simula la elección de un coordinador entre procesos identificados por un ID.
+Cuando se detecta la caída del coordinador, un proceso inicia una elección con
+los procesos de ID mayor; el proceso activo con el ID más alto termina siendo
+el nuevo coordinador. La práctica registra mensajes, fallas y resultados para
+comparar escenarios.
+
+## Requisitos
+
+- Java 21 o superior para ejecutar directamente.
+- Opcionalmente, Docker para compilar y ejecutar en un contenedor.
+
 ## Archivos
 
 - `Proceso.java`: ID, estado y envío de mensajes del proceso.
