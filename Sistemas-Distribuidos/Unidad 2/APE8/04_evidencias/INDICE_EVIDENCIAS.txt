@@ -1,0 +1,52 @@
+APE 8 - Índice para organizar evidencias
+
+Guarda las capturas de pantalla en las carpetas indicadas. Usa PNG y nombres
+cortos, sin espacios. Los archivos .pcap ya están en la carpeta principal
+APE8-compartido; conserva ahí los originales.
+
+01_red/
+  01_ips_pc1.png       PC1 con 192.168.1.10/24
+  02_ips_pc2.png       PC2 con 192.168.1.11/24
+  03_ips_pc3.png       PC3 con 192.168.1.12/24
+  04_ping_red.png      Pings exitosos entre nodos
+
+02_cristian/
+  01_cliente_pc2.png   Cliente PC2; incluye RTT y nota de reloj simulado
+  02_cliente_pc3.png   Cliente PC3; incluye RTT y nota de reloj simulado
+  03_pcap_leido.png    tcpdump leyendo cristian.pcap; solicitudes/respuestas
+  Archivo de red: ../cristian.pcap
+  Datos observados: RTT de aplicación PC2 ≈ 1.005 ms; PC3 ≈ 0.905 ms.
+  En PC1, intervalos solicitud-recibo/respuesta-salida en captura: PC2 ≈
+  0.403 ms; PC3 ≈ 0.222 ms. No confundirlos con el RTT completo del cliente.
+
+03_berkeley/
+  01_coordinador.png   PC1 consulta PC2/PC3 y calcula promedio/ajustes
+  02_pcap_leido.png    tcpdump leyendo berkeley.pcap
+  Archivo de red: ../berkeley.pcap
+  Ronda observada: PC1 consultó a ambos; PC2 y PC3 confirmaron ajustes.
+  En una ronda posterior: ajustes simulados PC2 +16.488 s y PC3 +16.488 s.
+
+04_lamport/
+  01_pc1_tres_mensajes.png  Salida de PC1 enviando tres mensajes
+  02_pc2_tres_mensajes.png  PC2 envía tres mensajes y avanza el contador
+  03_pc3_tres_mensajes.png  PC3 envía tres mensajes y avanza el contador
+  04_captura_12_paquetes.png PC1 confirma 12 paquetes
+  Archivo de red: ../lamport.pcap
+
+05_vectores/
+  01_pc2_a_pc3.png     PC2 envía; vector enviado y vector receptor
+  02_pc1_a_pc3.png     PC1 envía; vector enviado y vector receptor
+  03_captura_pcap.png  PC1 confirma captura de dos paquetes PC1-PC3
+  Archivo de red: ../vectores.pcap
+  Componentes en orden PC1,PC2,PC3. Eventos de envío iniciales:
+  PC2→PC3 [0,1,0]; PC1→PC3 [1,0,0]. Son concurrentes porque ninguno domina
+  al otro componente por componente. La captura pcap disponible contiene el
+  intercambio PC1→PC3; la evidencia PC2→PC3 está en la captura de consola.
+
+06_analisis/
+  01_tabla_latencia.png  Tabla comparativa de latencias para el informe
+  02_io_graph.png        Gráfica IO Graph de Wireshark, si se realiza
+
+Nota metodológica: la guía contempla cinco PCs; este laboratorio se adaptó a
+tres VMs (PC1-PC3). Los desfases de Cristian y Berkeley son simulados: no se
+cambió la hora real de Ubuntu.

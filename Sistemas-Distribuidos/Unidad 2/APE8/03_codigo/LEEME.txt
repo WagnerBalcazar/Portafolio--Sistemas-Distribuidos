@@ -1,0 +1,39 @@
+APE 8 - Laboratorio de Cristian (3 nodos)
+
+PC1 (192.168.1.10):
+  python3 /mnt/ape8/cristian_servidor.py
+
+PC2 (192.168.1.11), desde otra terminal:
+  python3 /mnt/ape8/cristian_cliente.py --node PC2 --offset -120
+
+PC3 (192.168.1.12), desde otra terminal:
+  python3 /mnt/ape8/cristian_cliente.py --node PC3 --offset 90
+
+El offset es simulado: los scripts no cambian la hora real de las VMs.
+
+Berkeley:
+  PC2: python3 /home/wfb23/APE8/berkeley_nodo.py --node PC2 --offset -120
+  PC3: python3 /home/wfb23/APE8/berkeley_nodo.py --node PC3 --offset 90
+  PC1: python3 /mnt/ape8/berkeley_coordinador.py
+  PC1 consulta a ambos nodos y calcula el promedio; el ajuste solo modifica
+  el desfase simulado dentro del proceso, nunca la hora real de Ubuntu.
+
+Lamport:
+  PC1 receptor: python3 /mnt/ape8/lamport_servidor.py
+  En PC1, PC2 y PC3, ejecutar el cliente correspondiente:
+    python3 lamport_nodo.py --node PC1
+    python3 lamport_nodo.py --node PC2
+    python3 lamport_nodo.py --node PC3
+  Cada nodo envía tres mensajes y actualiza su reloj lógico con las respuestas.
+
+Vectores (componentes siempre en el orden PC1,PC2,PC3):
+  En PC1, PC2 y PC3 iniciar el servicio:
+    python3 vectores_nodo.py --mode serve --node PC1
+    python3 vectores_nodo.py --mode serve --node PC2
+    python3 vectores_nodo.py --mode serve --node PC3
+  Prueba PC2 -> PC3:
+    python3 vectores_nodo.py --mode send --node PC2 --to PC3 --event evento_PC2
+  Luego, de manera independiente, prueba PC1 -> PC3:
+    python3 vectores_nodo.py --mode send --node PC1 --to PC3 --event evento_PC1
+  Compara los vectores de envío: si ninguno es menor o igual componente a
+  componente que el otro, los eventos de envío son concurrentes.
